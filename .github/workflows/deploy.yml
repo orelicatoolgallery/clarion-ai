@@ -16,7 +16,7 @@ jobs:
           node-version: 20
 
       - name: Install dependencies and Build
-        run: npm install && npm run build
+        run: npm install --legacy-peer-deps && npm run build
         env:
           VITE_GEMINI_API_KEY: ${{ secrets.VITE_GEMINI_API_KEY }}
 
