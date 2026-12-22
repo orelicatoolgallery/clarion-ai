@@ -1,0 +1,129 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+
+  code, pre {
+    font-family: var(--font-mono);
+  }
+}
+
+/* Custom scrollbar for clean chat thread and sidebar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(113, 113, 122, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(113, 113, 122, 0.45);
+}
+
+/* Markdown prose refinements */
+.clarion-prose {
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.clarion-prose p + p {
+  margin-top: 0.85em;
+}
+
+.clarion-prose h1,
+.clarion-prose h2,
+.clarion-prose h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  margin-top: 1.35em;
+  margin-bottom: 0.5em;
+}
+
+.clarion-prose h1 { font-size: 1.35rem; }
+.clarion-prose h2 { font-size: 1.15rem; }
+.clarion-prose h3 { font-size: 1.02rem; }
+
+.clarion-prose ul,
+.clarion-prose ol {
+  margin-top: 0.65em;
+  margin-bottom: 0.65em;
+  padding-left: 1.35em;
+}
+
+.clarion-prose ul {
+  list-style-type: disc;
+}
+
+.clarion-prose ol {
+  list-style-type: decimal;
+}
+
+.clarion-prose li + li {
+  margin-top: 0.35em;
+}
+
+.clarion-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.clarion-prose th,
+.clarion-prose td {
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid rgba(113, 113, 122, 0.2);
+}
+
+.clarion-prose th {
+  font-weight: 600;
+}
+
+.clarion-prose blockquote {
+  margin: 0.85em 0;
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(113, 113, 122, 0.2);
+  font-style: italic;
+}
+
+.clarion-prose hr {
+  margin: 1.25rem 0;
+  border-color: rgba(113, 113, 122, 0.2);
+}
+
+.clarion-prose a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
