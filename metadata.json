@@ -1,0 +1,6 @@
+{
+  "name": "Clarion",
+  "description": "Conversational AI assistant with real-time streaming, multimodal vision, web search grounding, voice dictation, and natural read-aloud speech.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
