@@ -26,13 +26,13 @@ function getAiClient(): GoogleGenAI {
 
 function resolveModelConfig(modelMode: ModelMode): {
   model: string;
-  thinkingConfig?: { thinkingBudget: number };
+  thinkingConfig: { thinkingBudget: number };
 } {
   switch (modelMode) {
     case "deep":
       return {
         model: "gemini-3.8-flash",
-        thinkingConfig: { thinkingBudget: 8192 },
+        thinkingConfig: { thinkingBudget: 2048 },
       };
     case "balanced":
     case "lite":
@@ -40,6 +40,7 @@ function resolveModelConfig(modelMode: ModelMode): {
     default:
       return {
         model: "gemini-3.8-flash",
+        thinkingConfig: { thinkingBudget: 0 },
       };
   }
 }
@@ -65,6 +66,11 @@ function formatApiError(err: unknown): Error {
   if (raw.includes("RESOURCE_EXHAUSTED") || raw.includes("429")) {
     return new Error(
       "Gemini API rate limit or quota reached. Please wait a moment and try again."
+    );
+  }
+  if (raw.includes("503") || raw.includes("UNAVAILABLE")) {
+    return new Error(
+      "Google server is busy right now (503). Please click Retry in a few seconds."
     );
   }
   if (raw.includes("Failed to fetch") || raw.includes("NetworkError")) {
@@ -177,7 +183,7 @@ export async function streamChatCompletion({
       contents,
       config: {
         systemInstruction: instructionSections.join("\n\n"),
-        ...(thinkingConfig ? { thinkingConfig } : {}),
+        thinkingConfig,
         ...(webSearch ? { tools: [{ googleSearch: {} }] } : {}),
       },
     });
@@ -233,6 +239,7 @@ export async function generateChatTitle(prompt: string): Promise<string> {
     const response = await ai.models.generateContent({
       model: "gemini-3.8-flash",
       contents: `Create a crisp 3 to 5 word title summarizing this user message. Return only the title text without quotes or punctuation:\n\n${prompt.slice(0, 500)}`,
+      config: { thinkingConfig: { thinkingBudget: 0 } },
     });
     const title = (response.text || fallback).replace(/^["']|["']$/g, "").trim();
     return title.slice(0, 60) || fallback;
@@ -263,6 +270,7 @@ export async function transcribeAudio(audioBase64: string, mimeType: string): Pr
           },
         ],
       },
+      config: { thinkingConfig: { thinkingBudget: 0 } },
     });
     return (response.text || "").trim();
   } catch (err) {
