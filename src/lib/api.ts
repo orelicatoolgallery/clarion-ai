@@ -31,21 +31,15 @@ function resolveModelConfig(modelMode: ModelMode): {
   switch (modelMode) {
     case "deep":
       return {
-        model: "gemini-2.5-pro",
+        model: "gemini-3.8-flash",
         thinkingConfig: { thinkingBudget: 8192 },
       };
     case "balanced":
-      return {
-        model: "gemini-2.5-pro",
-      };
     case "lite":
-      return {
-        model: "gemini-2.5-flash-lite",
-      };
     case "fast":
     default:
       return {
-        model: "gemini-2.5-flash",
+        model: "gemini-3.8-flash",
       };
   }
 }
@@ -237,7 +231,7 @@ export async function generateChatTitle(prompt: string): Promise<string> {
   try {
     const ai = getAiClient();
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash-lite",
+      model: "gemini-3.8-flash",
       contents: `Create a crisp 3 to 5 word title summarizing this user message. Return only the title text without quotes or punctuation:\n\n${prompt.slice(0, 500)}`,
     });
     const title = (response.text || fallback).replace(/^["']|["']$/g, "").trim();
@@ -255,7 +249,7 @@ export async function transcribeAudio(audioBase64: string, mimeType: string): Pr
   try {
     const ai = getAiClient();
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
+      model: "gemini-3.8-flash",
       contents: {
         parts: [
           {
@@ -291,8 +285,20 @@ export async function synthesizeSpeech(
   try {
     const ai = getAiClient();
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: `Read aloud clearly: ${spokenText}`,
+      model: "gemini-3.8-flash-lite-tts",
+      contents: [
+        {
+          role: "user",
+          parts: [
+            {
+              text: spokenText,
+              speechMetadata: {
+                style: "Natural, warm, articulate conversational assistant",
+              },
+            },
+          ],
+        },
+      ],
       config: {
         responseModalities: ["AUDIO"],
         speechConfig: {
