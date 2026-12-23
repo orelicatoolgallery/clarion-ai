@@ -18,7 +18,7 @@ function getAiClient(): GoogleGenAI {
   const apiKey = (import.meta.env.VITE_GEMINI_API_KEY || "").trim();
   if (!apiKey || apiKey === "MY_GEMINI_API_KEY") {
     throw new Error(
-      "Missing VITE_GEMINI_API_KEY. Add it to your .env file (or build environment) before running npm run build and deploying."
+      "Missing VITE_GEMINI_API_KEY. Add it to GitHub Secrets and re-run the deploy workflow."
     );
   }
   return new GoogleGenAI({ apiKey });
@@ -65,17 +65,12 @@ function formatApiError(err: unknown): Error {
     raw.includes("PERMISSION_DENIED")
   ) {
     return new Error(
-      "Invalid or unauthorized Gemini API key. Check VITE_GEMINI_API_KEY and its HTTP referrer restrictions in Google Cloud Console."
+      "Invalid or unauthorized Gemini API key. Check VITE_GEMINI_API_KEY in GitHub Secrets."
     );
   }
   if (raw.includes("RESOURCE_EXHAUSTED") || raw.includes("429")) {
     return new Error(
       "Gemini API rate limit or quota reached. Please wait a moment and try again."
-    );
-  }
-  if (raw.includes("NOT_FOUND") || raw.includes("404")) {
-    return new Error(
-      "The selected Gemini model is unavailable for this API key. Try switching model modes."
     );
   }
   if (raw.includes("Failed to fetch") || raw.includes("NetworkError")) {
@@ -89,7 +84,7 @@ function formatApiError(err: unknown): Error {
 
 function sanitizeForSpeech(input: string): string {
   return input
-    .replace(/```[\s\S]*?```/g, " Code block omitted. ")
+    .replace(/```[\s\(\S\)]*?```/g, " Code block omitted. ")
     .replace(/`([^`]+)`/g, "$1")
     .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
     .replace(/[#*_~>-]{1,}/g, " ")
@@ -296,20 +291,8 @@ export async function synthesizeSpeech(
   try {
     const ai = getAiClient();
     const response = await ai.models.generateContent({
-      model: "gemini-3.8-flash-lite-tts",
-      contents: [
-        {
-          role: "user",
-          parts: [
-            {
-              text: spokenText,
-              speechMetadata: {
-                style: "Natural, warm, articulate conversational assistant",
-              },
-            },
-          ],
-        },
-      ],
+      model: "gemini-2.5-flash",
+      contents: `Read aloud clearly: ${spokenText}`,
       config: {
         responseModalities: ["AUDIO"],
         speechConfig: {
